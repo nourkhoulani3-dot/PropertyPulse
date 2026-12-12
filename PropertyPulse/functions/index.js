@@ -12,6 +12,16 @@ initializeApp();
 const db = getFirestore();
 const now = () => FieldValue.serverTimestamp();
 const fail = (code, message) => { throw new HttpsError(code, message); };
+// Validate incoming Cloud Function request data.
+function validateRequestData(request) {
+  const data = request.data;
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    fail("invalid-argument", "Invalid request data.");
+  }
+
+  return data;
+}
 function signedIn(request) {
   if (!request.auth) fail("unauthenticated", "Please sign in to continue.");
   return request.auth.uid;
@@ -45,6 +55,7 @@ const profiles = db.collection("users");
 const slotPath = (listingId, slotId) => homes.doc(listingId).collection("slots").doc(slotId);
 
 exports.completeProfile = onCall(async (request) => {
+  validateRequestData(request);
   const uid = signedIn(request);
   const { role: selectedRole, name } = request.data;
   if (!["buyer", "seller"].includes(selectedRole)) fail("invalid-argument", "Choose buyer or seller.");
@@ -58,6 +69,7 @@ exports.completeProfile = onCall(async (request) => {
 });
 
 exports.saveListing = onCall(async (request) => {
+  validateRequestData(request);
   const uid = signedIn(request);
   await role(uid, "seller");
   const data = request.data;
@@ -101,6 +113,7 @@ exports.saveListing = onCall(async (request) => {
 });
 
 exports.addSlot = onCall(async (request) => {
+  validateRequestData(request);
   const uid = signedIn(request);
   const listingId = id(request.data.listingId);
   const milliseconds = number(request.data.startsAt, Date.now() + 60000, Date.now() + 86400000 * 365);
@@ -115,6 +128,7 @@ exports.addSlot = onCall(async (request) => {
 });
 
 exports.booking = onCall(async (request) => {
+  validateRequestData(request);
   const uid = signedIn(request);
   const listingId = id(request.data.listingId);
   const slotId = id(request.data.slotId);
@@ -165,6 +179,7 @@ exports.notifyViewing = onDocumentCreated("users/{uid}/notifications/{noticeId}"
 });
 
 exports.openThread = onCall(async (request) => {
+  validateRequestData(request);
   const buyerUid = signedIn(request);
   await role(buyerUid, "buyer");
   const listingId = id(request.data.listingId);
@@ -186,6 +201,7 @@ exports.openThread = onCall(async (request) => {
 });
 
 exports.sendMessage = onCall(async (request) => {
+  validateRequestData(request);
   const uid = signedIn(request);
   const thread = db.doc(`threads/${id(request.data.threadId)}`);
   const message = thread.collection("messages").doc(`${uid}_${id(request.data.clientId)}`);
@@ -207,6 +223,7 @@ exports.sendMessage = onCall(async (request) => {
 });
 
 exports.similarHomes = onCall(async (request) => {
+  validateRequestData(request);
   signedIn(request);
   const snap = await homes.doc(id(request.data.listingId)).get();
   const reference = { ...found(snap), id: snap.id };
