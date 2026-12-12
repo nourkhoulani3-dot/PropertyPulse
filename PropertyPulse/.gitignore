@@ -6,7 +6,7 @@ build/
 
 # Android local files
 android/.gradle/
-android/local.properties/
+android/local.properties
 
 # Node.js dependencies
 node_modules/
@@ -24,3 +24,4 @@ config/firebase.json
 
 # macOS files
 .DS_Store
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
