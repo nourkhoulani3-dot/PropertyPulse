@@ -6,21 +6,21 @@ build/
 
 # Android local files
 android/.gradle/
-android/local.properties
-android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+android/local.properties/
 
-# Node dependencies
+# Node.js dependencies
 node_modules/
 
-# Firebase emulator files
+# Firebase generated files
 .firebase/
 firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 
 # Local configuration
-config/firebase.json
 .env
+.env.*
+config/firebase.json
 
 # macOS files
 .DS_Store
