@@ -2,15 +2,26 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /listingPhotos/{uid}/{listingId}/{photoId}/{variant} {
+
       function owner() {
-        return request.auth != null && request.auth.uid == uid
+        return request.auth != null
+          && request.auth.uid == uid
           && firestore.get(/databases/(default)/documents/listings/$(listingId)).data.sellerUid == uid;
       }
-      allow read: if request.auth != null && (owner()
-        || firestore.get(/databases/(default)/documents/listings/$(listingId)).data.status == 'published');
-      allow create, update: if owner() && variant in ['full.jpg','thumb.jpg']
+
+      // Make sure the photo path matches the actual listing owner.
+      allow read: if request.auth != null
+        && firestore.get(/databases/(default)/documents/listings/$(listingId)).data.sellerUid == uid
+        && (owner()
+          || firestore.get(/databases/(default)/documents/listings/$(listingId)).data.status == 'published');
+
+      // Only listing owners can upload or update valid JPEG photos.
+      allow create, update: if owner()
+        && variant in ['full.jpg', 'thumb.jpg']
         && request.resource.contentType == 'image/jpeg'
         && request.resource.size <= 8 * 1024 * 1024;
+
+      // Only listing owners can delete their photos.
       allow delete: if owner();
     }
   }
