@@ -145,7 +145,9 @@ class PropertyData {
     final projectId = emulatorMode ? emulatorProject : project;
     await Firebase.initializeApp(
       options: FirebaseOptions(
-        apiKey: emulatorMode ? 'demo-propertypulse-api-key' : apiKey,
+        apiKey: emulatorMode
+            ? 'AIzaSy000000000000000000000000000000000'
+            : apiKey,
         appId: emulatorMode
             ? '1:1234567890:${kIsWeb ? 'web' : 'android'}:abcd1234abcd1234'
             : appId,
