@@ -1,65 +1,115 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function self(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Authentication and ownership checks.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function self(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
     function published(listingId) {
       return get(/databases/$(database)/documents/listings/$(listingId)).data.status == 'published';
     }
+
     function ownsListing(listingId) {
-      return signedIn() && get(/databases/$(database)/documents/listings/$(listingId)).data.sellerUid == request.auth.uid;
+      return signedIn()
+        && get(/databases/$(database)/documents/listings/$(listingId)).data.sellerUid == request.auth.uid;
     }
+
     function threadMember(threadId) {
-      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.participants;
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.participants;
     }
+
+    // Protect individual user information.
     match /users/{uid} {
       allow read: if self(uid);
+
       allow update: if self(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guideStep'])
         && request.resource.data.guideStep is int
-        && request.resource.data.guideStep >= 0 && request.resource.data.guideStep <= 4;
+        && request.resource.data.guideStep >= 0
+        && request.resource.data.guideStep <= 4;
+
       match /saved/{listingId} {
         allow read, delete: if self(uid);
-        allow create: if self(uid) && published(listingId)
+
+        allow create: if self(uid)
+          && published(listingId)
           && request.resource.data.keys().hasOnly(['savedAt'])
           && request.resource.data.savedAt == request.time;
       }
+
       match /blocks/{peerUid} {
         allow read, delete: if self(uid);
-        allow create: if self(uid) && peerUid != uid
+
+        allow create: if self(uid)
+          && peerUid != uid
           && request.resource.data.keys().hasOnly(['blockedAt'])
           && request.resource.data.blockedAt == request.time;
       }
+
+      // Reject empty or oversized notification tokens.
       match /devices/{deviceId} {
         allow read, delete: if self(uid);
-        allow create, update: if self(uid) && request.resource.data.keys().hasOnly(['token'])
-          && request.resource.data.token is string && request.resource.data.token.size() <= 1024;
+
+        allow create, update: if self(uid)
+          && request.resource.data.keys().hasOnly(['token'])
+          && request.resource.data.token is string
+          && request.resource.data.token.size() > 0
+          && request.resource.data.token.size() <= 1024;
       }
+
       match /notifications/{notificationId} {
         allow read: if self(uid);
       }
     }
+
+    // Restrict unpublished listings to their owners.
     match /listings/{listingId} {
-      allow read: if signedIn() && (resource.data.status == 'published' || resource.data.sellerUid == request.auth.uid);
+      allow read: if signedIn()
+        && (resource.data.status == 'published'
+          || resource.data.sellerUid == request.auth.uid);
+
       match /slots/{slotId} {
-        allow read: if signedIn() && (published(listingId) || ownsListing(listingId));
+        allow read: if signedIn()
+          && (published(listingId) || ownsListing(listingId));
       }
     }
+
+    // Only the associated buyer and seller can read viewings.
     match /viewings/{requestId} {
       allow read: if signedIn()
-        && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid);
+        && (resource.data.buyerUid == request.auth.uid
+          || resource.data.sellerUid == request.auth.uid);
     }
+
+    // Protect private conversations and read receipts.
     match /threads/{threadId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.participants;
+
       match /messages/{messageId} {
         allow read: if threadMember(threadId);
       }
+
       match /readState/{uid} {
         allow read: if threadMember(threadId);
-        allow create, update: if self(uid) && threadMember(threadId)
+
+        allow create, update: if self(uid)
+          && threadMember(threadId)
           && request.resource.data.keys().hasOnly(['lastReadAt'])
           && request.resource.data.lastReadAt == request.time;
       }
+    }
+
+    // Explicitly deny access to unmatched database paths.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
