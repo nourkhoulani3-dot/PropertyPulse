@@ -1,0 +1,4 @@
+PASS: Draft, valid photo, publish and archive succeeded. Invalid publish, wrong MIME type and wrong account were denied. Exact-price combined search matched only Laurel Lane.
+PASS: One concurrent booking won, retry kept the request ID, non-owner confirmation was rejected, notices reached both parties, and cancellation reopened the slot.
+PASS: A third account could not read the private thread, and blocked messages were rejected.
+PASS: The callable returned three eligible comparable properties.

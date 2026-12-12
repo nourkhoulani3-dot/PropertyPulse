@@ -1,0 +1,74 @@
+@startuml
+title PropertyPulse UML Class Diagram
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor white
+skinparam noteBackgroundColor white
+hide circle
+hide empty methods
+
+class UserProfile {
+  uid: String
+  role: Buyer or Seller
+  guideStep: int
+}
+
+class SavedHome {
+  listingId: String
+  savedAt: Timestamp
+}
+
+class Listing {
+  listingId: String
+  city: String
+  zipCode: String
+  price: Decimal
+  homeType: String
+  amenities: List
+  photoRefs: List
+  status: ListingStatus
+}
+
+class MessageThread {
+  threadId: String
+  buyerUid: String
+  sellerUid: String
+}
+
+class Message {
+  messageId: String
+  senderUid: String
+  body: String
+  sentAt: Timestamp
+  readAt: Timestamp
+}
+
+class ViewingSlot {
+  slotId: String
+  startsAt: Timestamp
+  availability: SlotStatus
+}
+
+class ViewingRequest {
+  requestId: String
+  buyerUid: String
+  status: RequestStatus
+}
+
+UserProfile "1" -- "0..*" SavedHome : saves
+SavedHome "0..*" -- "1" Listing : references
+UserProfile "1" -- "0..*" Listing : owns as seller
+UserProfile "2" -- "0..*" MessageThread : participates in
+Listing "1" -- "0..*" MessageThread : is discussed in
+MessageThread "1" -- "0..*" Message : contains
+Listing "1" -- "0..*" ViewingSlot : offers
+ViewingSlot "1" -- "0..*" ViewingRequest : receives
+UserProfile "1" -- "0..*" ViewingRequest : requests as buyer
+
+note bottom of ViewingRequest
+  A Firestore transaction reserves a slot for one request at a time.
+  A seller can confirm a slot only once while it remains booked.
+end note
+@enduml

@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "scenario": "typical",
+      "featured": {
+        "ids": [
+          "oak",
+          "birch",
+          "elm"
+        ],
+        "precisionAt3": 1,
+        "fallback": null
+      },
+      "baseline": {
+        "ids": [
+          "lot",
+          "studio",
+          "oak"
+        ],
+        "precisionAt3": 0.3333333333333333,
+        "fallback": null
+      }
+    },
+    {
+      "scenario": "outlier present",
+      "featured": {
+        "ids": [
+          "oak",
+          "birch",
+          "elm"
+        ],
+        "precisionAt3": 1,
+        "fallback": null
+      },
+      "baseline": {
+        "ids": [
+          "lot",
+          "studio",
+          "oak"
+        ],
+        "precisionAt3": 0.3333333333333333,
+        "fallback": null
+      }
+    },
+    {
+      "scenario": "reference missing price",
+      "featured": {
+        "ids": [],
+        "precisionAt3": null,
+        "fallback": "This listing is missing reliable price or location data."
+      },
+      "baseline": {
+        "ids": [],
+        "precisionAt3": null,
+        "fallback": "This listing is missing reliable price or location data."
+      }
+    },
+    {
+      "scenario": "insufficient candidates",
+      "featured": {
+        "ids": [],
+        "precisionAt3": null,
+        "fallback": "There are fewer than three comparable listings. Try the regular search filters."
+      },
+      "baseline": {
+        "ids": [],
+        "precisionAt3": null,
+        "fallback": "There are fewer than three comparable listings. Try the regular search filters."
+      }
+    }
+  ],
+  "means": {
+    "featured": 1,
+    "baseline": 0.3333333333333333
+  }
+}
