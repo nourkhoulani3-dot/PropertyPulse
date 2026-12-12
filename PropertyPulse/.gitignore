@@ -1,0 +1,26 @@
+# Flutter generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# Android local files
+android/.gradle/
+android/local.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+
+# Node dependencies
+node_modules/
+
+# Firebase emulator files
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Local configuration
+config/firebase.json
+.env
+
+# macOS files
+.DS_Store
