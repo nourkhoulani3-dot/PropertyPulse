@@ -101,6 +101,38 @@ async function main() {
   const [seller, buyer, rival] = await Promise.all(Object.values(users).map(authenticate));
   const slots = await seed(seller);
   const imagePath = await attachDemoPhoto(seller);
+    // Verify notification token security.
+  const deviceUrl = `http://${local}:8080/v1/projects/${projectId}/databases/(default)/documents/users/${buyer.uid}/devices/security-test`;
+
+  async function writeToken(token) {
+    return fetch(deviceUrl, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${buyer.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        fields: { token: { stringValue: token } },
+      }),
+    });
+  }
+
+  assert.equal((await writeToken("")).status, 403);
+  assert.equal((await writeToken("x".repeat(1025))).status, 403);
+  assert.equal((await writeToken("valid-test-token")).status, 200);
+
+  await db.doc(`users/${buyer.uid}/devices/security-test`).delete();
+
+  // Verify buyers can still access published property photos.
+  const photoUrl = `http://${local}:9199/v0/b/${projectId}.appspot.com/o/${encodeURIComponent(imagePath + "full.jpg")}?alt=media`;
+
+  const photoResponse = await fetch(photoUrl, {
+    headers: { Authorization: `Firebase ${buyer.token}` },
+  });
+
+  assert.equal(photoResponse.status, 200);
+
+  console.log("PASS: Notification token validation and published photo access.");
   if (process.argv.includes("--seed-only")) {
     console.log("Seeded 7 fictional listings, 3 accounts, and upcoming viewing slots.");
     return;
